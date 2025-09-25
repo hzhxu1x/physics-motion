@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Physics of Motion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: #000;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Starry background */
+        #stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background-color: #fff;
+            border-radius: 50%;
+            animation: twinkle 5s infinite ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        header {
+            text-align: center;
+            padding: 1rem;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent);
+        }
+
+        .ascii-art {
+            color: #4fc3f7;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.2;
+            white-space: pre;
+            margin: 0 auto;
+            text-align: center;
+            overflow-x: auto;
+            padding: 1rem 0;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin: 1rem 0;
+            background: linear-gradient(90deg, #ff0080, #00ff80, #0080ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .concept-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .concept-box {
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 0 15px rgba(0, 100, 255, 0.3);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .concept-box::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0080, #00ff80, #0080ff, #ff0080);
+            border-radius: 17px;
+            z-index: -1;
+            animation: rgb-border 3s infinite linear;
+            background-size: 400%;
+        }
+
+        @keyframes rgb-border {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .concept-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0 25px rgba(0, 150, 255, 0.5);
+        }
+
+        .concept-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #4fc3f7;
+            border-bottom: 1px solid #4fc3f7;
+            padding-bottom: 0.5rem;
+        }
+
+        .concept-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .formula {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 0.8rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            border-left: 3px solid #4fc3f7;
+        }
+
+        .graph-section {
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .graph-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .graph-box {
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            padding: 1.5rem;
+            width: 100%;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .graph-box::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0080, #00ff80, #0080ff, #ff0080);
+            border-radius: 17px;
+            z-index: -1;
+            animation: rgb-border 3s infinite linear;
+            background-size: 400%;
+        }
+
+        canvas {
+            background: rgba(10, 10, 30, 0.5);
+            border-radius: 10px;
+            margin-top: 1rem;
+        }
+
+        .controls {
+            margin-top: 1rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+        }
+
+        button {
+            background: rgba(0, 100, 255, 0.3);
+            border: 1px solid #4fc3f7;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        button:hover {
+            background: rgba(0, 150, 255, 0.5);
+        }
+
+        .quiz-section {
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .quiz-box {
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            position: relative;
+        }
+
+        .quiz-box::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0080, #00ff80, #0080ff, #ff0080);
+            border-radius: 17px;
+            z-index: -1;
+            animation: rgb-border 3s infinite linear;
+            background-size: 400%;
+        }
+
+        .question {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: #4fc3f7;
+        }
+
+        .answer {
+            display: none;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            border-left: 3px solid #00ff80;
+        }
+
+        .area-explanation {
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .explanation-box {
+            background: rgba(20, 20, 40, 0.7);
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            position: relative;
+        }
+
+        .explanation-box::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #ff0080, #00ff80, #0080ff, #ff0080);
+            border-radius: 17px;
+            z-index: -1;
+            animation: rgb-border 3s infinite linear;
+            background-size: 400%;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            color: #aaa;
+            border-top: 1px solid #333;
+        }
+
+        @media (max-width: 768px) {
+            .concept-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .ascii-art {
+                font-size: 8px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .ascii-art {
+                font-size: 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="stars"></div>
+    
+    <header>
+        <div class="ascii-art">
+ ooo        ooooo   .oooooo.   ooooooooooooo ooooo   .oooooo.   ooooo      ooo 
+`88.       .888'  d8P'  `Y8b  8'   888   `8 `888'  d8P'  `Y8b  `888b.     `8' 
+ 888b     d'888  888      888      888       888  888      888  8 `88b.    8  
+ 8 Y88. .P  888  888      888      888       888  888      888  8   `88b.  8  
+ 8  `888'   888  888      888      888       888  888      888  8     `88b.8  
+ 8    Y     888  `88b    d88'      888       888  `88b    d88'  8       `888  
+o8o        o888o  `Y8bood8P'      o888o     o888o  `Y8bood8P'  o8o        `8  
+                                                                              
+                                                                              
+                                                                              
+        </div>
+        <h1>By Hamzah 9A</h1>
+        <p class="subtitle">Presentation Of Motion</p>
+    </header>
+    
+    <div class="container">
+        <div class="concept-grid">
+            <div class="concept-box">
+                <h2 class="concept-title">Speed</h2>
+                <div class="concept-content">
+                    <p>Speed is a scalar quantity that refers to how fast an object is moving. It is the rate at which an object covers distance.</p>
+                    <div class="formula">Speed = Distance / Time</div>
+                    <p><strong>Units:</strong> m/s, km/h, mph</p>
+                </div>
+            </div>
+            
+            <div class="concept-box">
+                <h2 class="concept-title">Velocity</h2>
+                <div class="concept-content">
+                    <p>Velocity is a vector quantity that refers to the change of displacement over time. It includes both speed and direction.</p>
+                    <div class="formula">Velocity = Displacement / Time</div>
+                    <p><strong>Units:</strong> m/s, km/h, mph (with direction)</p>
+                </div>
+            </div>
+            
+            <div class="concept-box">
+                <h2 class="concept-title">Acceleration</h2>
+                <div class="concept-content">
+                    <p>Acceleration is the rate of change of velocity per unit of time. It can be positive (speeding up) or negative (slowing down).</p>
+                    <div class="formula">Acceleration = Change in Velocity / Time</div>
+                    <p><strong>Units:</strong> m/s²</p>
+                </div>
+            </div>
+            
+            <div class="concept-box">
+                <h2 class="concept-title">Distance</h2>
+                <div class="concept-content">
+                    <p>Distance is a scalar quantity representing the total path length traveled by an object, regardless of direction.</p>
+                    <div class="formula">Distance = Speed × Time</div>
+                    <p><strong>Units:</strong> meters (m), kilometers (km), miles</p>
+                    <p>Distance is always positive and increases with motion.</p>
+                </div>
+            </div>
+            
+            <div class="concept-box">
+                <h2 class="concept-title">Displacement</h2>
+                <div class="concept-content">
+                    <p>Displacement is a vector quantity representing the change in position from start to end point.</p>
+                    <div class="formula">Displacement = Final Position - Initial Position</div>
+                    <p><strong>Units:</strong> meters (m), kilometers (km), miles (with direction)</p>
+                    <p>Displacement can be positive, negative, or zero, depending on direction.</p>
+                </div>
+            </div>
+            
+            <div class="concept-box">
+                <h2 class="concept-title">Time</h2>
+                <div class="concept-content">
+                    <p>Independent Variable<p>
+                    <div class="formula">Time = Distance / Speed</div>
+                    <p><strong>Units:</strong> seconds (s), minutes, hours</p>
+                    <p>Time is always measured relative to a reference frame.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="graph-section">
+            <h2>Graphical Representations</h2>
+            <p>Graphs help visualize motion and understand relationships between variables.</p>
+            
+            <div class="graph-container">
+                <div class="graph-box">
+                    <h3>Speed-Time Graph</h3>
+                    <p>The area under a speed-time graph represents the distance traveled.</p>
+                    <canvas id="speedGraph" width="450" height="250"></canvas>
+                    <div class="controls">
+                        <button id="speedPlay">Play</button>
+                        <button id="speedReset">Reset</button>
+                    </div>
+                </div>
+                
+                <div class="graph-box">
+                    <h3>Velocity-Time Graph</h3>
+                    <p>The area under a velocity-time graph represents the displacement.</p>
+                    <canvas id="velocityGraph" width="450" height="250"></canvas>
+                    <div class="controls">
+                        <button id="velocityPlay">Play</button>
+                        <button id="velocityReset">Reset</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="graph-container">
+                <div class="graph-box">
+                    <h3>Constant Speed Graph</h3>
+                    <p>An object moving at constant speed has a horizontal line on a speed-time graph.</p>
+                    <canvas id="constantSpeedGraph" width="450" height="250"></canvas>
+                    <div class="controls">
+                        <button id="constantSpeedPlay">Play</button>
+                        <button id="constantSpeedReset">Reset</button>
+                    </div>
+                </div>
+                
+                <div class="graph-box">
+                    <h3>Constant Acceleration Graph</h3>
+                    <p>An object with constant acceleration has a straight line with a slope on a velocity-time graph.</p>
+                    <canvas id="constantAccelerationGraph" width="450" height="250"></canvas>
+                    <div class="controls">
+                        <button id="constantAccelerationPlay">Play</button>
+                        <button id="constantAccelerationReset">Reset</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="quiz-section">
+            <h2>Class Questions</h2>
+            <div class="quiz-box">
+                <h3>Question 1: Constant Speed</h3>
+                <p class="question">If an object moves at a constant speed of 5 m/s for 10 seconds, what is the total distance traveled?</p>
+                <button id="revealAnswer1">Reveal Answer</button>
+                <div id="answer1" class="answer">
+                    <p><strong>Answer:</strong> The distance traveled is 50 meters.</p>
+                    <p><strong>Explanation:</strong> Distance = Speed × Time = 5 m/s × 10 s = 50 m</p>
+                    <p>On a speed-time graph, this would be represented by a horizontal line at 5 m/s. The area under the graph (a rectangle) would be 5 m/s × 10 s = 50 m.</p>
+                </div>
+            </div>
+            
+            <div class="quiz-box">
+                <h3>Question 2: Constant Acceleration</h3>
+                <p class="question">If an object starts from rest and accelerates at 2 m/s² for 6 seconds, what is its final velocity and how far does it travel?</p>
+                <button id="revealAnswer2">Reveal Answer</button>
+                <div id="answer2" class="answer">
+                    <p><strong>Answer:</strong> Final velocity is 12 m/s, and distance traveled is 36 meters.</p>
+                    <p><strong>Explanation:</strong></p>
+                    <p>Final velocity = Initial velocity + (Acceleration × Time) = 0 + (2 m/s² × 6 s) = 12 m/s</p>
+                    <p>Distance = (Initial velocity × Time) + (0.5 × Acceleration × Time²) = (0 × 6) + (0.5 × 2 × 6²) = 0 + 36 = 36 m</p>
+                    <p>On a velocity-time graph, this would be represented by a straight line starting at 0 and reaching 12 m/s at 6 seconds. The area under the graph (a triangle) would be 0.5 × 12 m/s × 6 s = 36 m.</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="area-explanation">
+            <h2>Understanding Area Under Graphs</h2>
+            <div class="explanation-box">
+                <h3>Area Under Distance-Time Graph</h3>
+                <p>The area under a distance-time graph does <strong>not</strong> have a direct physical meaning in terms of motion quantities.</p>
+                <p>However, the <strong>slope</strong> of a distance-time graph represents speed (or velocity if direction is considered).</p>
+                <ul>
+                    <li>A steeper slope indicates higher speed</li>
+                    <li>A horizontal line indicates zero speed (object at rest)</li>
+                    <li>A curved line indicates changing speed (acceleration)</li>
+                </ul>
+            </div>
+            
+            <div class="explanation-box">
+                <h3>Area Under Speed-Time Graph</h3>
+                <p>The area under a speed-time graph represents the <strong>total distance traveled</strong>.</p>
+                <p>This is because:</p>
+                <div class="formula">Distance = Speed × Time</div>
+                <p>When speed changes, we can break the area into smaller sections (rectangles, triangles, etc.) and sum their areas to find the total distance.</p>
+                <ul>
+                    <li>For constant speed: Area = Speed × Time (rectangle)</li>
+                    <li>For constant acceleration: Area = 0.5 × Final Speed × Time (triangle)</li>
+                    <li>For changing acceleration: The area can be found using integration</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Physics of Motion &copy; 2025 By Hamzah Nasrullah </p>
+    </footer>
+
+    <script>
+        // Create starry background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                // Random position and size
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                // Random animation delay
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+        
+        // Speed-Time Graph
+        const speedCanvas = document.getElementById('speedGraph');
+        const speedCtx = speedCanvas.getContext('2d');
+        let speedAnimationId;
+        let speedTime = 0;
+        
+        function drawSpeedGraph() {
+            speedCtx.clearRect(0, 0, speedCanvas.width, speedCanvas.height);
+            
+            // Draw axes
+            speedCtx.strokeStyle = '#4fc3f7';
+            speedCtx.lineWidth = 2;
+            speedCtx.beginPath();
+            speedCtx.moveTo(50, 50);
+            speedCtx.lineTo(50, 200);
+            speedCtx.lineTo(400, 200);
+            speedCtx.stroke();
+            
+            // Labels
+            speedCtx.fillStyle = '#fff';
+            speedCtx.font = '14px Courier New';
+            speedCtx.fillText('Speed (m/s)', 10, 30);
+            speedCtx.fillText('Time (s)', 380, 220);
+            
+            // Draw graph
+            speedCtx.strokeStyle = '#00ff80';
+            speedCtx.lineWidth = 3;
+            speedCtx.beginPath();
+            speedCtx.moveTo(50, 200);
+            
+            const maxTime = 10;
+            const timeScale = 350 / maxTime;
+            const speedScale = 150 / 20; // Max speed 20 m/s
+            
+            for (let t = 0; t <= Math.min(speedTime, maxTime); t += 0.1) {
+                // Simulate changing speed (acceleration then deceleration)
+                let speed;
+                if (t < 4) {
+                    speed = 2.5 * t; // Accelerate
+                } else if (t < 7) {
+                    speed = 10; // Constant speed
+                } else {
+                    speed = 10 - 2.5 * (t - 7); // Decelerate
+                }
+                
+                const x = 50 + t * timeScale;
+                const y = 200 - speed * speedScale;
+                speedCtx.lineTo(x, y);
+            }
+            
+            speedCtx.stroke();
+            
+            // Fill area under curve
+            if (speedTime > 0) {
+                speedCtx.fillStyle = 'rgba(0, 255, 128, 0.3)';
+                speedCtx.beginPath();
+                speedCtx.moveTo(50, 200);
+                
+                for (let t = 0; t <= Math.min(speedTime, maxTime); t += 0.1) {
+                    let speed;
+                    if (t < 4) {
+                        speed = 2.5 * t;
+                    } else if (t < 7) {
+                        speed = 10;
+                    } else {
+                        speed = 10 - 2.5 * (t - 7);
+                    }
+                    
+                    const x = 50 + t * timeScale;
+                    const y = 200 - speed * speedScale;
+                    speedCtx.lineTo(x, y);
+                }
+                
+                speedCtx.lineTo(50 + Math.min(speedTime, maxTime) * timeScale, 200);
+                speedCtx.closePath();
+                speedCtx.fill();
+            }
+            
+            // Calculate and display distance
+            let distance = 0;
+            if (speedTime <= 4) {
+                distance = 0.5 * 2.5 * speedTime * speedTime;
+            } else if (speedTime <= 7) {
+                distance = 0.5 * 2.5 * 4 * 4 + 10 * (speedTime - 4);
+            } else if (speedTime <= 10) {
+                const decelTime = speedTime - 7;
+                distance = 0.5 * 2.5 * 4 * 4 + 10 * 3 + (10 * decelTime - 0.5 * 2.5 * decelTime * decelTime);
+            } else {
+                distance = 0.5 * 2.5 * 4 * 4 + 10 * 3 + (10 * 3 - 0.5 * 2.5 * 3 * 3);
+            }
+            
+            speedCtx.fillStyle = '#fff';
+            speedCtx.font = '14px Courier New';
+            speedCtx.fillText(`Distance: ${distance.toFixed(1)} m`, 250, 30);
+        }
+        
+        function animateSpeedGraph() {
+            speedTime += 0.1;
+            drawSpeedGraph();
+            
+            if (speedTime < 10) {
+                speedAnimationId = requestAnimationFrame(animateSpeedGraph);
+            }
+        }
+        
+        document.getElementById('speedPlay').addEventListener('click', function() {
+            if (speedTime >= 10) {
+                speedTime = 0;
+            }
+            cancelAnimationFrame(speedAnimationId);
+            animateSpeedGraph();
+        });
+        
+        document.getElementById('speedReset').addEventListener('click', function() {
+            speedTime = 0;
+            cancelAnimationFrame(speedAnimationId);
+            drawSpeedGraph();
+        });
+        
+        // Velocity-Time Graph
+        const velocityCanvas = document.getElementById('velocityGraph');
+        const velocityCtx = velocityCanvas.getContext('2d');
+        let velocityAnimationId;
+        let velocityTime = 0;
+        
+        function drawVelocityGraph() {
+            velocityCtx.clearRect(0, 0, velocityCanvas.width, velocityCanvas.height);
+            
+            // Draw axes
+            velocityCtx.strokeStyle = '#4fc3f7';
+            velocityCtx.lineWidth = 2;
+            velocityCtx.beginPath();
+            velocityCtx.moveTo(50, 125);
+            velocityCtx.lineTo(50, 200);
+            velocityCtx.lineTo(400, 200);
+            velocityCtx.stroke();
+            
+            // Zero line
+            velocityCtx.strokeStyle = '#666';
+            velocityCtx.setLineDash([5, 5]);
+            velocityCtx.beginPath();
+            velocityCtx.moveTo(50, 125);
+            velocityCtx.lineTo(400, 125);
+            velocityCtx.stroke();
+            velocityCtx.setLineDash([]);
+            
+            // Labels
+            velocityCtx.fillStyle = '#fff';
+            velocityCtx.font = '14px Courier New';
+            velocityCtx.fillText('Velocity (m/s)', 10, 30);
+            velocityCtx.fillText('Time (s)', 380, 220);
+            velocityCtx.fillText('0', 35, 130);
+            
+            // Draw graph
+            velocityCtx.strokeStyle = '#ff0080';
+            velocityCtx.lineWidth = 3;
+            velocityCtx.beginPath();
+            velocityCtx.moveTo(50, 125);
+            
+            const maxTime = 10;
+            const timeScale = 350 / maxTime;
+            const velocityScale = 75 / 10; // Max velocity 10 m/s
+            
+            for (let t = 0; t <= Math.min(velocityTime, maxTime); t += 0.1) {
+                // Simulate changing velocity with direction changes
+                let velocity;
+                if (t < 3) {
+                    velocity = (10/3) * t; // Accelerate forward
+                } else if (t < 5) {
+                    velocity = 10 - 5 * (t - 3); // Decelerate to stop
+                } else if (t < 8) {
+                    velocity = -5 * (t - 5); // Accelerate backward
+                } else {
+                    velocity = -15 + 5 * (t - 8); // Decelerate backward to stop
+                }
+                
+                const x = 50 + t * timeScale;
+                const y = 125 - velocity * velocityScale;
+                velocityCtx.lineTo(x, y);
+            }
+            
+            velocityCtx.stroke();
+            
+            // Fill area under curve (displacement)
+            if (velocityTime > 0) {
+                // Positive area
+                velocityCtx.fillStyle = 'rgba(0, 255, 128, 0.3)';
+                velocityCtx.beginPath();
+                velocityCtx.moveTo(50, 125);
+                
+                for (let t = 0; t <= Math.min(velocityTime, maxTime); t += 0.1) {
+                    let velocity;
+                    if (t < 3) {
+                        velocity = (10/3) * t;
+                    } else if (t < 5) {
+                        velocity = 10 - 5 * (t - 3);
+                    } else if (t < 8) {
+                        velocity = -5 * (t - 5);
+                    } else {
+                        velocity = -15 + 5 * (t - 8);
+                    }
+                    
+                    if (velocity >= 0) {
+                        const x = 50 + t * timeScale;
+                        const y = 125 - velocity * velocityScale;
+                        velocityCtx.lineTo(x, y);
+                    }
+                }
+                
+                velocityCtx.lineTo(50 + Math.min(velocityTime, maxTime) * timeScale, 125);
+                velocityCtx.closePath();
+                velocityCtx.fill();
+                
+                // Negative area
+                velocityCtx.fillStyle = 'rgba(255, 0, 128, 0.3)';
+                velocityCtx.beginPath();
+                
+                let startNegative = false;
+                for (let t = 0; t <= Math.min(velocityTime, maxTime); t += 0.1) {
+                    let velocity;
+                    if (t < 3) {
+                        velocity = (10/3) * t;
+                    } else if (t < 5) {
+                        velocity = 10 - 5 * (t - 3);
+                    } else if (t < 8) {
+                        velocity = -5 * (t - 5);
+                    } else {
+                        velocity = -15 + 5 * (t - 8);
+                    }
+                    
+                    if (velocity < 0 && !startNegative) {
+                        startNegative = true;
+                        // Find the point where velocity becomes negative
+                        let prevT = t - 0.1;
+                        let prevVelocity;
+                        if (prevT < 3) {
+                            prevVelocity = (10/3) * prevT;
+                        } else if (prevT < 5) {
+                            prevVelocity = 10 - 5 * (prevT - 3);
+                        } else {
+                            prevVelocity = -5 * (prevT - 5);
+                        }
+                        
+                        const x0 = 50 + prevT * timeScale;
+                        const y0 = 125 - prevVelocity * velocityScale;
+                        velocityCtx.moveTo(x0, 125);
+                    }
+                    
+                    if (velocity < 0) {
+                        const x = 50 + t * timeScale;
+                        const y = 125 - velocity * velocityScale;
+                        velocityCtx.lineTo(x, y);
+                    }
+                }
+                
+                if (startNegative) {
+                    velocityCtx.lineTo(50 + Math.min(velocityTime, maxTime) * timeScale, 125);
+                    velocityCtx.closePath();
+                    velocityCtx.fill();
+                }
+            }
+            
+            // Calculate and display displacement
+            let displacement = 0;
+            if (velocityTime <= 3) {
+                displacement = 0.5 * (10/3) * velocityTime * velocityTime;
+            } else if (velocityTime <= 5) {
+                displacement = 0.5 * (10/3) * 3 * 3 + 10 * (velocityTime - 3) - 0.5 * 5 * (velocityTime - 3) * (velocityTime - 3);
+            } else if (velocityTime <= 8) {
+                const backwardTime = velocityTime - 5;
+                displacement = 15 + 0 - 0.5 * 5 * backwardTime * backwardTime;
+            } else if (velocityTime <= 10) {
+                const backwardTime = 3;
+                const stoppingTime = velocityTime - 8;
+                displacement = 15 - 0.5 * 5 * backwardTime * backwardTime + (-15 * stoppingTime + 0.5 * 5 * stoppingTime * stoppingTime);
+            } else {
+                displacement = 15 - 22.5 + 7.5; // Final displacement after complete motion
+            }
+            
+            velocityCtx.fillStyle = '#fff';
+            velocityCtx.font = '14px Courier New';
+            velocityCtx.fillText(`Displacement: ${displacement.toFixed(1)} m`, 230, 30);
+        }
+        
+        function animateVelocityGraph() {
+            velocityTime += 0.1;
+            drawVelocityGraph();
+            
+            if (velocityTime < 10) {
+                velocityAnimationId = requestAnimationFrame(animateVelocityGraph);
+            }
+        }
+        
+        document.getElementById('velocityPlay').addEventListener('click', function() {
+            if (velocityTime >= 10) {
+                velocityTime = 0;
+            }
+            cancelAnimationFrame(velocityAnimationId);
+            animateVelocityGraph();
+        });
+        
+        document.getElementById('velocityReset').addEventListener('click', function() {
+            velocityTime = 0;
+            cancelAnimationFrame(velocityAnimationId);
+            drawVelocityGraph();
+        });
+        
+        // Constant Speed Graph
+        const constantSpeedCanvas = document.getElementById('constantSpeedGraph');
+        const constantSpeedCtx = constantSpeedCanvas.getContext('2d');
+        let constantSpeedAnimationId;
+        let constantSpeedTime = 0;
+        
+        function drawConstantSpeedGraph() {
+            constantSpeedCtx.clearRect(0, 0, constantSpeedCanvas.width, constantSpeedCanvas.height);
+            
+            // Draw axes
+            constantSpeedCtx.strokeStyle = '#4fc3f7';
+            constantSpeedCtx.lineWidth = 2;
+            constantSpeedCtx.beginPath();
+            constantSpeedCtx.moveTo(50, 50);
+            constantSpeedCtx.lineTo(50, 200);
+            constantSpeedCtx.lineTo(400, 200);
+            constantSpeedCtx.stroke();
+            
+            // Labels
+            constantSpeedCtx.fillStyle = '#fff';
+            constantSpeedCtx.font = '14px Courier New';
+            constantSpeedCtx.fillText('Speed (m/s)', 10, 30);
+            constantSpeedCtx.fillText('Time (s)', 380, 220);
+            
+            // Draw constant speed line
+            const constantSpeed = 8; // m/s
+            constantSpeedCtx.strokeStyle = '#00ff80';
+            constantSpeedCtx.lineWidth = 3;
+            constantSpeedCtx.beginPath();
+            constantSpeedCtx.moveTo(50, 200 - constantSpeed * 7.5); // Scale factor for visualization
+            
+            const maxTime = 10;
+            const timeScale = 350 / maxTime;
+            const speedScale = 150 / 15; // Max speed 15 m/s for visualization
+            
+            for (let t = 0; t <= Math.min(constantSpeedTime, maxTime); t += 0.1) {
+                const x = 50 + t * timeScale;
+                const y = 200 - constantSpeed * speedScale;
+                constantSpeedCtx.lineTo(x, y);
+            }
+            
+            constantSpeedCtx.stroke();
+            
+            // Fill area under curve
+            if (constantSpeedTime > 0) {
+                constantSpeedCtx.fillStyle = 'rgba(0, 255, 128, 0.3)';
+                constantSpeedCtx.beginPath();
+                constantSpeedCtx.moveTo(50, 200);
+                constantSpeedCtx.lineTo(50, 200 - constantSpeed * speedScale);
+                constantSpeedCtx.lineTo(50 + Math.min(constantSpeedTime, maxTime) * timeScale, 200 - constantSpeed * speedScale);
+                constantSpeedCtx.lineTo(50 + Math.min(constantSpeedTime, maxTime) * timeScale, 200);
+                constantSpeedCtx.closePath();
+                constantSpeedCtx.fill();
+            }
+            
+            // Calculate and display distance
+            const distance = constantSpeed * Math.min(constantSpeedTime, maxTime);
+            constantSpeedCtx.fillStyle = '#fff';
+            constantSpeedCtx.font = '14px Courier New';
+            constantSpeedCtx.fillText(`Distance: ${distance.toFixed(1)} m`, 250, 30);
+            constantSpeedCtx.fillText(`Constant Speed: ${constantSpeed} m/s`, 250, 50);
+        }
+        
+        function animateConstantSpeedGraph() {
+            constantSpeedTime += 0.1;
+            drawConstantSpeedGraph();
+            
+            if (constantSpeedTime < 10) {
+                constantSpeedAnimationId = requestAnimationFrame(animateConstantSpeedGraph);
+            }
+        }
+        
+        document.getElementById('constantSpeedPlay').addEventListener('click', function() {
+            if (constantSpeedTime >= 10) {
+                constantSpeedTime = 0;
+            }
+            cancelAnimationFrame(constantSpeedAnimationId);
+            animateConstantSpeedGraph();
+        });
+        
+        document.getElementById('constantSpeedReset').addEventListener('click', function() {
+            constantSpeedTime = 0;
+            cancelAnimationFrame(constantSpeedAnimationId);
+            drawConstantSpeedGraph();
+        });
+        
+        // Constant Acceleration Graph
+        const constantAccelerationCanvas = document.getElementById('constantAccelerationGraph');
+        const constantAccelerationCtx = constantAccelerationCanvas.getContext('2d');
+        let constantAccelerationAnimationId;
+        let constantAccelerationTime = 0;
+        
+        function drawConstantAccelerationGraph() {
+            constantAccelerationCtx.clearRect(0, 0, constantAccelerationCanvas.width, constantAccelerationCanvas.height);
+            
+            // Draw axes
+            constantAccelerationCtx.strokeStyle = '#4fc3f7';
+            constantAccelerationCtx.lineWidth = 2;
+            constantAccelerationCtx.beginPath();
+            constantAccelerationCtx.moveTo(50, 50);
+            constantAccelerationCtx.lineTo(50, 200);
+            constantAccelerationCtx.lineTo(400, 200);
+            constantAccelerationCtx.stroke();
+            
+            // Labels
+            constantAccelerationCtx.fillStyle = '#fff';
+            constantAccelerationCtx.font = '14px Courier New';
+            constantAccelerationCtx.fillText('Velocity (m/s)', 10, 30);
+            constantAccelerationCtx.fillText('Time (s)', 380, 220);
+            
+            // Draw constant acceleration line
+            const acceleration = 2; // m/s²
+            constantAccelerationCtx.strokeStyle = '#ff0080';
+            constantAccelerationCtx.lineWidth = 3;
+            constantAccelerationCtx.beginPath();
+            constantAccelerationCtx.moveTo(50, 200);
+            
+            const maxTime = 10;
+            const timeScale = 350 / maxTime;
+            const velocityScale = 150 / 20; // Max velocity 20 m/s for visualization
+            
+            for (let t = 0; t <= Math.min(constantAccelerationTime, maxTime); t += 0.1) {
+                const velocity = acceleration * t;
+                const x = 50 + t * timeScale;
+                const y = 200 - velocity * velocityScale;
+                constantAccelerationCtx.lineTo(x, y);
+            }
+            
+            constantAccelerationCtx.stroke();
+            
+            // Fill area under curve
+            if (constantAccelerationTime > 0) {
+                constantAccelerationCtx.fillStyle = 'rgba(255, 0, 128, 0.3)';
+                constantAccelerationCtx.beginPath();
+                constantAccelerationCtx.moveTo(50, 200);
+                
+                for (let t = 0; t <= Math.min(constantAccelerationTime, maxTime); t += 0.1) {
+                    const velocity = acceleration * t;
+                    const x = 50 + t * timeScale;
+                    const y = 200 - velocity * velocityScale;
+                    constantAccelerationCtx.lineTo(x, y);
+                }
+                
+                constantAccelerationCtx.lineTo(50 + Math.min(constantAccelerationTime, maxTime) * timeScale, 200);
+                constantAccelerationCtx.closePath();
+                constantAccelerationCtx.fill();
+            }
+            
+            // Calculate and display displacement
+            const finalTime = Math.min(constantAccelerationTime, maxTime);
+            const displacement = 0.5 * acceleration * finalTime * finalTime;
+            const finalVelocity = acceleration * finalTime;
+            
+            constantAccelerationCtx.fillStyle = '#fff';
+            constantAccelerationCtx.font = '14px Courier New';
+            constantAccelerationCtx.fillText(`Displacement: ${displacement.toFixed(1)} m`, 230, 30);
+            constantAccelerationCtx.fillText(`Final Velocity: ${finalVelocity.toFixed(1)} m/s`, 230, 50);
+            constantAccelerationCtx.fillText(`Acceleration: ${acceleration} m/s²`, 230, 70);
+        }
+        
+        function animateConstantAccelerationGraph() {
+            constantAccelerationTime += 0.1;
+            drawConstantAccelerationGraph();
+            
+            if (constantAccelerationTime < 10) {
+                constantAccelerationAnimationId = requestAnimationFrame(animateConstantAccelerationGraph);
+            }
+        }
+        
+        document.getElementById('constantAccelerationPlay').addEventListener('click', function() {
+            if (constantAccelerationTime >= 10) {
+                constantAccelerationTime = 0;
+            }
+            cancelAnimationFrame(constantAccelerationAnimationId);
+            animateConstantAccelerationGraph();
+        });
+        
+        document.getElementById('constantAccelerationReset').addEventListener('click', function() {
+            constantAccelerationTime = 0;
+            cancelAnimationFrame(constantAccelerationAnimationId);
+            drawConstantAccelerationGraph();
+        });
+        
+        // Quiz functionality
+        document.getElementById('revealAnswer1').addEventListener('click', function() {
+            const answer = document.getElementById('answer1');
+            answer.style.display = answer.style.display === 'block' ? 'none' : 'block';
+            this.textContent = answer.style.display === 'block' ? 'Hide Answer' : 'Reveal Answer';
+        });
+        
+        document.getElementById('revealAnswer2').addEventListener('click', function() {
+            const answer = document.getElementById('answer2');
+            answer.style.display = answer.style.display === 'block' ? 'none' : 'block';
+            this.textContent = answer.style.display === 'block' ? 'Hide Answer' : 'Reveal Answer';
+        });
+        
+        // Initialize
+        window.onload = function() {
+            createStars();
+            drawSpeedGraph();
+            drawVelocityGraph();
+            drawConstantSpeedGraph();
+            drawConstantAccelerationGraph();
+        };
+    </script>
+</body>
+</html>
